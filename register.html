@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Profile — Campus L&F{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:22px">👤 My Profile</h1>
+
+  <div class="profile-layout">
+    <div class="profile-card">
+      <div class="p-avatar">{{ user.username[0].upper() }}</div>
+      <h2>{{ user.username }}</h2>
+      <p class="p-email">{{ user.email }}</p>
+      {% if user.is_admin %}<span class="badge b-admin">🛡️ Administrator</span>{% endif %}
+      <div class="p-stats">
+        <div class="ps"><div class="sn">{{ post_count }}</div><div class="sl">Total</div></div>
+        <div class="ps"><div class="sn">{{ lost_count }}</div><div class="sl">Lost</div></div>
+        <div class="ps"><div class="sn">{{ found_count }}</div><div class="sl">Found</div></div>
+      </div>
+      <p class="muted small" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        📅 Member since {{ user.created_at[:10] if user.created_at else 'N/A' }}
+      </p>
+    </div>
+
+    <div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+        <h3 style="font-weight:700;margin-bottom:14px">Account Information</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          {% for icon,label,value in [('👤','Username',user.username),('📧','Email',user.email),('🔰','Role','Administrator' if user.is_admin else 'Student')] %}
+          <div style="display:flex;align-items:center;gap:14px;padding:12px;background:var(--surface2);border-radius:var(--r-sm)">
+            <span style="font-size:18px">{{ icon }}</span>
+            <div>
+              <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--light)">{{ label }}</div>
+              <div style="font-weight:600">{{ value }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+        <h3 style="font-weight:700;margin-bottom:14px">Quick Actions</h3>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <a href="{{ url_for('my_posts') }}"                      class="btn btn-outline"  style="justify-content:flex-start">📋 View My Posts</a>
+          <a href="{{ url_for('post_item',item_type='lost') }}"    class="btn btn-danger"   style="justify-content:flex-start">📍 Report Lost Item</a>
+          <a href="{{ url_for('post_item',item_type='found') }}"   class="btn btn-success"  style="justify-content:flex-start">✅ Report Found Item</a>
+          {% if user.is_admin %}
+          <a href="{{ url_for('admin') }}"                         class="btn"              style="background:#f3e8ff;color:#7c3aed;justify-content:flex-start">🛡️ Admin Panel</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}"                        class="btn btn-outline"  style="justify-content:flex-start;color:var(--lost-c)">🚪 Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

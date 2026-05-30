@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — Campus L&F{% endblock %}
+{% block content %}
+<div class="page">
+
+  <div class="admin-banner">
+    <div style="font-size:30px">🛡️</div>
+    <div>
+      <h1>Admin Panel</h1>
+      <p>Manage users and all item posts on the platform</p>
+    </div>
+    <div class="flex gap12" style="margin-left:auto">
+      <div style="background:rgba(255,255,255,.15);border-radius:var(--r-sm);padding:11px 18px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800">{{ users|length }}</div>
+        <div style="font-size:.72rem;opacity:.8">Users</div>
+      </div>
+      <div style="background:rgba(255,255,255,.15);border-radius:var(--r-sm);padding:11px 18px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800">{{ items|length }}</div>
+        <div style="font-size:.72rem;opacity:.8">Items</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('users',this)">👥 Users ({{ users|length }})</button>
+    <button class="tab-btn"        onclick="switchTab('items',this)">📦 All Items ({{ items|length }})</button>
+  </div>
+
+  <!-- Users tab -->
+  <div id="tab-users" class="tab-panel active">
+    <div class="posts-table">
+      <div class="t-head" style="grid-template-columns:50px 1fr 1fr 90px 90px 110px">
+        <div>#</div><div>Username</div><div>Email</div><div>Posts</div><div>Role</div><div>Joined</div>
+      </div>
+      {% for u in users %}
+      <div class="t-row" style="grid-template-columns:50px 1fr 1fr 90px 90px 110px">
+        <div class="muted bold">{{ u.id }}</div>
+        <div class="bold">{{ u.username }}</div>
+        <div class="muted small">{{ u.email }}</div>
+        <div><span class="badge b-open">{{ u.post_count }} posts</span></div>
+        <div>
+          {% if u.is_admin %}<span class="badge b-admin">Admin</span>
+          {% else %}<span class="badge" style="background:var(--surface2);color:var(--muted)">Student</span>{% endif %}
+        </div>
+        <div class="muted small">{{ u.created_at[:10] if u.created_at else '—' }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Items tab -->
+  <div id="tab-items" class="tab-panel">
+    <div class="posts-table">
+      <div class="t-head" style="grid-template-columns:1fr 90px 150px 90px 110px">
+        <div>Item</div><div>Type</div><div>Location</div><div>Status</div><div>Actions</div>
+      </div>
+      {% for item in items %}
+      <div class="t-row" style="grid-template-columns:1fr 90px 150px 90px 110px">
+        <div>
+          <div class="bold small">{{ item.title }}</div>
+          <div class="muted small">by {{ item.username }} · {{ item.date }}</div>
+        </div>
+        <div><span class="badge {% if item.type=='lost' %}b-lost{% else %}b-found{% endif %}">{{ item.type|upper }}</span></div>
+        <div class="muted small">{{ item.location }}</div>
+        <div><span class="badge {% if item.status=='recovered' %}b-rec{% else %}b-open{% endif %}">{{ item.status|title }}</span></div>
+        <div class="row-actions">
+          <a href="{{ url_for('item_details',item_id=item.id) }}" class="btn btn-outline btn-sm">View</a>
+          <form method="POST" action="{{ url_for('delete_item',item_id=item.id) }}"
+                onsubmit="return confirm('Delete this post?')">
+            <button class="btn btn-danger btn-sm">🗑️</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

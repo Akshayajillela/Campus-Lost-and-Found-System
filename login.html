@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} — Campus L&F{% endblock %}
+{% block content %}
+<div class="page">
+
+  <div class="flex gap8" style="margin-bottom:18px;font-size:.875rem;color:var(--muted)">
+    <a href="{{ url_for('home') }}">🏠 Home</a>
+    <span>›</span>
+    <span class="badge {% if item.type=='lost' %}b-lost{% else %}b-found{% endif %}">{{ item.type|upper }}</span>
+    <span>›</span>
+    <span>{{ item.title }}</span>
+  </div>
+
+  <div class="detail-layout">
+
+    <div class="det-card">
+      <div class="det-img">
+        {% if item.image %}<img src="{{ url_for('static',filename='images/uploads/'~item.image) }}" alt="{{ item.title }}"/>
+        {% else %}<div class="det-ph"><div class="dp-ico">{% if item.type=='lost' %}😢{% else %}📦{% endif %}</div><span style="font-size:.875rem">No image provided</span></div>{% endif %}
+      </div>
+      <div class="det-body">
+        <div class="flex gap8">
+          <span class="badge {% if item.type=='lost' %}b-lost{% else %}b-found{% endif %}">{% if item.type=='lost' %}📍 LOST{% else %}✅ FOUND{% endif %}</span>
+          <span class="badge {% if item.status=='recovered' %}b-rec{% else %}b-open{% endif %}">{% if item.status=='recovered' %}✅ Recovered{% else %}🔓 Open{% endif %}</span>
+        </div>
+        <h1>{{ item.title }}</h1>
+        <div class="det-meta">
+          <div class="dm"><div class="dl">📍 Location</div><div class="dv">{{ item.location }}</div></div>
+          <div class="dm"><div class="dl">📅 Date</div><div class="dv">{{ item.date }}</div></div>
+          <div class="dm"><div class="dl">👤 Posted By</div><div class="dv">{{ item.username }}</div></div>
+          <div class="dm"><div class="dl">🕐 Posted On</div><div class="dv">{{ item.created_at[:10] }}</div></div>
+        </div>
+        {% if item.description %}
+        <div class="det-desc">
+          <strong style="font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--light)">Description</strong>
+          <p style="margin-top:7px">{{ item.description }}</p>
+        </div>
+        {% endif %}
+        {% if session.get('user_id') == item.user_id %}
+        <div class="flex gap8 mt20">
+          <form method="POST" action="{{ url_for('toggle_status',item_id=item.id) }}">
+            <button class="btn {% if item.status=='open' %}btn-success{% else %}btn-outline{% endif %} btn-sm">
+              {% if item.status=='open' %}✅ Mark Recovered{% else %}🔓 Mark Open{% endif %}
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('delete_item',item_id=item.id) }}"
+                onsubmit="return confirm('Delete this post?')">
+            <button class="btn btn-danger btn-sm">🗑️ Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="contact-card">
+        <h3>📞 Contact Information</h3>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:11px">
+          {% if item.type=='lost' %}This person is looking for their lost item. Contact them if you found it!{% else %}This person found this item. Reach out to claim it.{% endif %}
+        </p>
+        <div class="ci">{{ item.contact }}</div>
+        {% if session.get('user_id') %}
+        <a href="mailto:{{ item.email }}" class="btn btn-primary btn-full" style="margin-bottom:8px">📧 Email Poster</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-full">Login to Contact</a>
+        {% endif %}
+      </div>
+
+      <div class="contact-card mt16">
+        <h3>ℹ️ Quick Info</h3>
+        <div style="display:flex;flex-direction:column;gap:9px;font-size:.875rem">
+          <div class="flex gap8"><span style="color:var(--muted);width:75px;flex-shrink:0">Type</span><span class="badge {% if item.type=='lost' %}b-lost{% else %}b-found{% endif %}">{{ item.type|upper }}</span></div>
+          <div class="flex gap8"><span style="color:var(--muted);width:75px;flex-shrink:0">Status</span><span class="badge {% if item.status=='recovered' %}b-rec{% else %}b-open{% endif %}">{{ item.status|title }}</span></div>
+          <div class="flex gap8"><span style="color:var(--muted);width:75px;flex-shrink:0">Location</span><span>{{ item.location }}</span></div>
+          <div class="flex gap8"><span style="color:var(--muted);width:75px;flex-shrink:0">Date</span><span>{{ item.date }}</span></div>
+        </div>
+      </div>
+
+      <div class="mt16"><a href="{{ url_for('home') }}" class="btn btn-outline btn-full">← Back to Home</a></div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
